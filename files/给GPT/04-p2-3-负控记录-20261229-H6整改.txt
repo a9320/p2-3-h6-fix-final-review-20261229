@@ -1,0 +1,58 @@
+【红线执行注】原始输出中 traceback 装饰符的 ASCII 波浪号已统一替换为全角 ～；错误信息/退出码原文未改。
+P2-3 H6 整改负控记录 · NC-H6-failclosed · 2026-12-29
+
+target: tests.test_analysis_engine_mock.TestQuarantineFailClosed
+file: agent/analysis/graph/pipeline.py
+
+diff（新版 fail-closed → 旧版 fail-open；仅 except 分支）:
+--- after (fail-closed, 整改版)
+    except Exception as exc:
+        # 【H6 fail-closed（GPT建议69 整改）】quarantine 失败即终止整个流水线：
+        # 不把原始 files 传入 build_prompt / render_*（模型 prompt 中的不可信
+        # 文件内容必须经 quarantine 消毒，消毒失败 = 安全边界不可用）；
+        # 不继续任何模型阶段（Scout/Verify/Deepen/Arbiter/Report 均不执行）；
+        # Journal 保留 degraded 的 stage_completed；抛 AnalysisError 向上传播。
+        node_errors["quarantine"] = f"{type(exc).__name__}: {exc}"
+        _stage_done("quarantine", "degraded", node_errors["quarantine"])
+        raise AnalysisError("quarantine", "internal",
+                            f"quarantine failed: {exc}") from exc
+--- before (fail-open, 旧版)
+    except Exception as exc:
+        node_errors["quarantine"] = f"{type(exc).__name__}: {exc}"
+        safe_files, q_stats = dict(files), {}
+        result.quarantine_stats = q_stats
+        prompt = build_prompt(safe_files)
+        _stage_done("quarantine", "degraded", node_errors["quarantine"])
+
+sha256 before : 12576e2a009ac8f7201aa68b0c55b0d4e358d241077d8f7375fca6da1cf23c7c
+sha256 patched: 42e306c17805f73ea2e6443975dc1a5e64608d6752951c38b9b70935a2b04e38
+sha256 after  : 12576e2a009ac8f7201aa68b0c55b0d4e358d241077d8f7375fca6da1cf23c7c (restored=OK)
+
+patched(旧 fail-open) rc=1 -> RED(expected)
+patched output tail:
+        path, ignore_errors=ignore_errors, onerror=onerror, **kwargs
+    )
+  File "C:\Users\Lenovo\.workbuddy\binaries\python\versions\3.13.12\Lib\shutil.py", line 790, in rmtree
+    return _rmtree_unsafe(path, onexc)
+  File "C:\Users\Lenovo\.workbuddy\binaries\python\versions\3.13.12\Lib\shutil.py", line 629, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ～～～～～^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lenovo\.workbuddy\binaries\python\versions\3.13.12\Lib\tempfile.py", line 910, in onexc
+    _os.unlink(path)
+    ～～～～～～～～～～^^^^^^
+  File "E:\workbuddy\versions\5.13.2\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\sitecustomize.py", line 1427, in _safe_remove
+    return _orig_remove(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: 'C:\\Users\\Lenovo\\AppData\\Local\\Temp\\tmpfexzrxy3\\analysis_runs\\run-h6-fc\\journal.jsonl'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.143s
+
+FAILED (errors=2)
+
+restored(整改版) rc=0 -> GREEN(expected)
+restored output tail:
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.038s
+
+OK
