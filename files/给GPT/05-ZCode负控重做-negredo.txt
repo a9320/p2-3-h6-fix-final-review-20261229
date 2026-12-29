@@ -1,0 +1,34 @@
+ZCode independent redo · NC-H6-failclosed · 2026-12-29
+target: tests.test_analysis_engine_mock.TestQuarantineFailClosed
+file: agent/analysis/graph/pipeline.py
+sha256 before   : 12576e2a009ac8f7201aa68b0c55b0d4e358d241077d8f7375fca6da1cf23c7c
+sha256 patched  : 42e306c17805f73ea2e6443975dc1a5e64608d6752951c38b9b70935a2b04e38 (old fail-open; expect == 42e306c17805f73ea2e6443975dc1a5e64608d6752951c38b9b70935a2b04e38)
+sha256 restored : 12576e2a009ac8f7201aa68b0c55b0d4e358d241077d8f7375fca6da1cf23c7c (restored_ok=True)
+
+patched rc=1 (RED expected)
+n cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+  File "D:\python\python3.12.10\Lib\tempfile.py", line 934, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "D:\python\python3.12.10\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\python\python3.12.10\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "D:\python\python3.12.10\Lib\tempfile.py", line 909, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: 'C:\\Users\\Lenovo\\AppData\\Local\\Temp\\tmpe2wf0vdq\\analysis_runs\\run-h6-fc\\journal.jsonl'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.068s
+
+FAILED (errors=2)
+
+
+restored rc=0 (GREEN expected)
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.024s
+
+OK
+
