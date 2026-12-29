@@ -1,0 +1,49 @@
+== P2-3 H6 整改测试输出 2026-12-29 15:46:56 ==
+python: Python 3.13.14
+cwd: /d/desk-top/NVIDIA DGX Spark黑客松/Overflow/agent-arena
+
+== 1/5 新增故障注入测试 -v ==
+test_quarantine_failure_engine_propagates (tests.test_analysis_engine_mock.TestQuarantineFailClosed.test_quarantine_failure_engine_propagates)
+经 CodeRiskGraphEngine.run：AnalysisError 传播且 gateway 0 调用。 ... ok
+test_quarantine_failure_fail_closed (tests.test_analysis_engine_mock.TestQuarantineFailClosed.test_quarantine_failure_fail_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.067s
+
+OK
+exit_code: 0
+
+== 2/5 分项计数 ==
+tests.test_analysis_engine_mock: 29
+tests.test_analysis_input_boundary: 19
+tests.test_analysis_report_lang: 10
+
+== 3/5 全量 discover -v 尾部 + 分项 ==
+test_unknown_tool_bad_request (test_tool_args_schema.ToolArgsIntegration.test_unknown_tool_bad_request) ... ok
+test_valid_args_reach_execution (test_tool_args_schema.ToolArgsIntegration.test_valid_args_reach_execution)
+参数合法 → 进入执行（这里用 noop 工具）。 ... ok
+
+----------------------------------------------------------------------
+Ran 702 tests in 137.090s
+
+OK (skipped=3, expected failures=6)
+exit_code: 0
+
+== 4/5 verify-arena.sh 尾部 ==
+== 3/3 credential grep (fake key must be 0 hits in demo dir) ==
+credential hits in C:\Users\Lenovo\AppData\Local\Temp/arena-verify-nFePcr: 0
+
+== 4/4 core acceptance info (informational, M5) ==
+demo closed loop: tasks=2/2 evidence=8/8 ledger=10/10 (fresh-run counts above)
+state sequence: SYNCING->READY->RUNNING->VERIFYING->SUBMITTING->SETTLED
+-- old-88 assertion set (10 files) single run --
+Ran 88 tests in 7.433s
+
+OK
+
+verify-arena: PASS (tests_ran=702 tests_rc=0 demo_rc=0 cred_hits=0)
+
+== 5/5 旧 88 ==
+Ran 88 tests in 6.587s
+
+OK
